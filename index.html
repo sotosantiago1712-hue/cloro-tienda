@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedí tu cloro</title>
+<style>
+:root{--bg:#f3f8fb;--card:#fff;--text:#12303f;--muted:#5d7684;--accent:#0a7ea4;--accent-t:#fff;--line:#d6e4ec;--wa:#1faa59;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b23;--card:#152934;--text:#e8f2f7;--muted:#92acba;--accent:#3fb4dc;--accent-t:#06202b;--line:#264354;--wa:#25c066;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1b23;--card:#152934;--text:#e8f2f7;--muted:#92acba;--accent:#3fb4dc;--accent-t:#06202b;--line:#264354;--wa:#25c066;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.left{display:flex;align-items:center;gap:12px}
+.thumb{width:72px;height:72px;flex:none;border-radius:12px;overflow:hidden}
+.info b{display:block;font-size:1.05rem}
+.info span{color:var(--muted);font-size:.9rem}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:38px;height:38px;border-radius:50%;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:1.3rem;cursor:pointer;line-height:1}
+.qty button:active{background:var(--accent);color:var(--accent-t)}
+.qty output{min-width:24px;text-align:center;font-weight:700;font-size:1.1rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:20px}
+label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;margin-bottom:10px}
+.total{display:flex;justify-content:space-between;font-size:1.2rem;font-weight:700;margin:6px 0 14px}
+#buy{display:block;text-align:center;text-decoration:none;background:var(--wa);color:#fff;padding:14px;border-radius:12px;font-weight:700;font-size:1.05rem}
+#buy[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.hint{color:var(--muted);font-size:.85rem;text-align:center;margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pedí tu cloro</h1>
+  <p class="sub">Elegí lo que necesitás y enviá el pedido por WhatsApp. Cada producto viene en bolsa de 1 kg.</p>
+  <div id="list"></div>
+  <div class="box">
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" placeholder="Nombre y apellido" autocomplete="name">
+    <label for="direccion">Dirección o nombre del barrio</label>
+    <input id="direccion" placeholder="Calle y número, o barrio cerrado" autocomplete="street-address">
+    <label for="lote">Lote / casa</label>
+    <input id="lote" placeholder="Ej.: Lote 245">
+    <label for="nota">Comentarios (opcional)</label>
+    <textarea id="nota" rows="2" placeholder="Horario de entrega, indicaciones…"></textarea>
+    <div class="total"><span>Total</span><span id="total">$0</span></div>
+    <a id="buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
+    <p class="hint">Se abrirá WhatsApp con tu pedido ya escrito.</p>
+  </div>
+</main>
+<script>
+// ====== CONFIGURACIÓN ======
+// Tu número de WhatsApp: código de país + código de área + número, sin +, sin espacios y sin el 15.
+// Ejemplo Argentina: 5491155551234
+const WHATSAPP = "5491149146262";
+const PRECIO = 8000;
+const PRODUCTOS = [
+  {id:"lento", nombre:"Cloro granulado lento", det:"1 kg"},
+  {id:"rapido", nombre:"Cloro granulado rápido", det:"1 kg"},
+  {id:"pastillas", nombre:"Pastillas triple acción", det:"1 kg"}
+];
+// ===========================
+function arte(id){
+  const c = {lento:["#2b8fd1","#dff1fb","LENTO"], rapido:["#e8892b","#fff0dc","RÁPIDO"], pastillas:["#2aa57a","#ddf5ec",""]}[id];
+  const fondo = '<rect width="80" height="80" fill="' + c[1] + '"/>';
+  if(id === "pastillas") return '<svg viewBox="0 0 80 80" width="100%" height="100%" aria-hidden="true">' + fondo +
+    '<g fill="#fff" stroke="' + c[0] + '" stroke-width="3"><circle cx="30" cy="34" r="15"/><circle cx="52" cy="48" r="15"/></g>' +
+    '<g fill="' + c[0] + '"><circle cx="30" cy="34" r="6"/><circle cx="52" cy="48" r="6"/></g></svg>';
+  return '<svg viewBox="0 0 80 80" width="100%" height="100%" aria-hidden="true">' + fondo +
+    '<rect x="20" y="12" width="40" height="58" rx="6" fill="' + c[0] + '"/><rect x="20" y="12" width="40" height="7" rx="3" fill="#000" opacity=".18"/>' +
+    '<rect x="26" y="28" width="28" height="26" rx="4" fill="#fff"/>' +
+    '<text x="40" y="40" text-anchor="middle" font-size="7" font-weight="700" fill="' + c[0] + '" font-family="sans-serif">CLORO</text>' +
+    '<text x="40" y="49" text-anchor="middle" font-size="6" font-weight="700" fill="#333" font-family="sans-serif">' + c[2] + '</text>' +
+    '<g fill="#fff" opacity=".8"><circle cx="30" cy="60" r="1.6"/><circle cx="38" cy="62" r="1.6"/><circle cx="46" cy="60" r="1.6"/><circle cx="52" cy="63" r="1.6"/></g></svg>';
+}
+const cant = {};
+const fmt = n => "$" + n.toLocaleString("es-AR");
+const list = document.getElementById("list");
+PRODUCTOS.forEach(p => {
+  cant[p.id] = 0;
+  const d = document.createElement("div");
+  d.className = "card";
+  d.innerHTML = '<div class="left"><div class="thumb">' + arte(p.id) + '</div><div class="info"><b>' + p.nombre + '</b><span>' + p.det + ' · ' + fmt(PRECIO) + '</span></div></div>' +
+    '<div class="qty"><button type="button" aria-label="Quitar uno">−</button><output id="q-' + p.id + '">0</output><button type="button" aria-label="Agregar uno">+</button></div>';
+  const [menos, mas] = d.querySelectorAll("button");
+  menos.onclick = () => cambiar(p.id, -1);
+  mas.onclick = () => cambiar(p.id, 1);
+  list.appendChild(d);
+});
+function cambiar(id, delta){
+  cant[id] = Math.max(0, Math.min(99, cant[id] + delta));
+  document.getElementById("q-" + id).textContent = cant[id];
+  actualizar();
+}
+function actualizar(){
+  const items = PRODUCTOS.filter(p => cant[p.id] > 0);
+  const total = items.reduce((s,p) => s + cant[p.id] * PRECIO, 0);
+  document.getElementById("total").textContent = fmt(total);
+  const buy = document.getElementById("buy");
+  if(!items.length){ buy.setAttribute("aria-disabled","true"); buy.href = "#"; return; }
+  buy.removeAttribute("aria-disabled");
+  const nombre = document.getElementById("nombre").value.trim();
+  const nota = document.getElementById("nota").value.trim();
+  const direccion = document.getElementById("direccion").value.trim();
+  const lote = document.getElementById("lote").value.trim();
+  let msg = "¡Hola! Quiero hacer un pedido:\n\n";
+  items.forEach(p => { msg += "• " + cant[p.id] + " x " + p.nombre + " (" + p.det + ") – " + fmt(cant[p.id]*PRECIO) + "\n"; });
+  msg += "\nTotal: " + fmt(total);
+  if(nombre) msg += "\nNombre: " + nombre;
+  if(direccion) msg += "\nDirección: " + direccion;
+  if(lote) msg += "\nLote / casa: " + lote;
+  if(nota) msg += "\nComentarios: " + nota;
+  buy.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+}
+document.getElementById("nombre").addEventListener("input", actualizar);
+["nota","direccion","lote"].forEach(i => document.getElementById(i).addEventListener("input", actualizar));
+actualizar();
+</script>
+</body>
+</html>
